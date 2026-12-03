@@ -45,3 +45,17 @@ Command: `BASE_URL=http://127.0.0.1:5004 node scripts/smoke.mjs`
 ### Pending manual and deployment checks
 
 No browser automation is available in this session, so the UI-specific items in the section 12 checklist (visual states, responsive widths, keyboard/dialog behavior, navigation and landing page) were not manually checked. No deployed URL was configured, so the deployed smoke run and deployment checks TC-DEP-02/03 remain pending. Run these when a deployed URL and browser are available; do not report them as passes based on the API smoke run.
+
+## 2026-12-03 · manager merge verification (recorded from manager handoff)
+
+**Build:** main at `cbf8eb0` after all branch merges.  
+**Environment:** Local merged app; database reseeded on manager environment.
+
+### Manager-reported smoke/browser evidence
+
+- `npm run verify` and `npm run brand-check` reported green on main.
+- Database reseeded.
+- `scripts/smoke.mjs` passed 20/20.
+- Browser pass reported no horizontal overflow or console errors across 9 routes at 375/768/1440 px.
+
+These items are recorded from manager handoff; this Agent D session did not independently rerun browser or deployed checks. Deployed smoke and deployment checks remain pending until a deployed URL and browser/deployment access are available.

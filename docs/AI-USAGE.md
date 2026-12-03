@@ -1,86 +1,78 @@
 # AI usage
 
-This project used multiple AI coding agents against a frozen contract and an ownership split. The logs below are compiled from `docs/ai-usage/*.md`. Prompts are shortened and contain no secrets. Human verification fields are intentionally left for the manager.
+Compiled from `docs/ai-usage/*.md`. Prompts are shortened and contain no secrets. Human verification fields are left as recorded in source logs.
 
-## Tools and models
+## Source logs
 
-| Agent | Tool / model | Scope |
-|---|---|---|
-| Manager | OpenCode (big-pickle) | Repository bootstrap, integration, contract checks, final verification, docs and deployment configuration |
-| Core (A) | OpenCode backend agent | Express API, models, services, inventory rules and server tests |
-| Employee (B) | Kimi (kilo-auto/free) | Client skeleton, employee portal and shared inventory features |
-| Admin (C) | Freebuff CLI (DeepSeek V4.1 Flash) | Admin dashboard, products, low-stock screens and tests |
-| Data (D) | Hermes data agent | Seed generator, vendors UI, smoke/QA, documentation and dump |
-| Design (E) | Design agent | Design system, UI kit, layouts, landing page and SEO |
+- `docs/ai-usage/core.md`
+- `docs/ai-usage/emp.md`
+- `docs/ai-usage/admin.md`
+- `docs/ai-usage/data.md`
+- `docs/ai-usage/design.md` (empty on main at compile time)
 
 ## Core (A)
 
-### 2026-12-03 · A1–A10 · OpenCode backend agent
-- Prompt (shortened): "Implement the Motobond Industries server exactly as `docs/02_CONTRACTS.md`: models, integer-millimetre units, atomic cuts, receipts, damage/adjustment, ledger, dashboard, vendors, enquiries, validation, security and tests."
-- Result: Express app with health/meta, products, inventory, vendors, dashboard and enquiries routes; Mongoose models; services holding business rules; integer-millimetre conversion; atomic no-over-cut updates; append-only transactions; zod validation; error envelope; security middleware; supertest suites.
-- Human check:
+### 2026-12-03 · S0-A · OpenCode (Big Pickle)
+- Prompt (shortened): Read AGENTS.md, contracts §2/§6 and Agent A brief; do S0-A server skeleton; run `npm test -w server` and `npm run brand-check`; commit and update STATUS.
+- Result: Inspected the worktree and found the foundation already present and merged in `a0933b5`. Verified acceptance instead of duplicating: server tests green, brand-check passed. Updated `STATUS/core.md` and this log only; no server source edits.
+- Human check: Manager re-ran the server suite and brand-check after the A-branch merge; 60 server tests green and the merged app/router wiring matches contracts §2/§6.
 
-### 2026-12-03 · A10 follow-up · OpenCode (big-pickle)
-- Prompt (shortened): "Add the missing invariant and precision coverage: fractional cuts, concurrent cuts, ledger replay and seeded-data verification."
-- Result: Added fractional-precision and simultaneous-cut tests, a randomized ledger-invariant test, and a seed determinism/consistency test.
-- Human check:
+### 2026-12-03 · A1–A10 audit · OpenCode (Big Pickle)
+- Prompt (shortened): Work through A1..A10 in delivery order, with tests; run verify + brand-check after each; commit and update STATUS/AI log.
+- Result: Audited the already-merged implementation against every acceptance criterion (products/stock, receipts, cuts atomic + compensation + concurrency, damage/adjust, ledger lists, dashboard, vendors, product writes, enquiries/security). Closed remaining gaps: added a stricter `POST /api/enquiries` rate limiter, made production static serving injectable and added `production-spa.test.js` (deep link + API 404), and added `server/README.md` plus `server/requests.http`. Server suite now 60 tests green; `npm run verify` and brand-check pass.
+- Human check: Manager read `inventoryService.js` (conditional atomic cut/receipt/damage/adjust, ledger compensation on write failure), `invariants.test.js` (30-op replay) and `production-spa.test.js`; `npm run verify` passed on merged main (60 server + 17 client tests, build) with brand-check clean.
 
 ## Employee (B)
 
 ### 2026-12-03 · S0-B · Kimi (kilo-auto/free)
-- Prompt (shortened): "Build the client skeleton per the contracts, including routes, barrels, foundation files and UI-kit stubs."
-- Result: Verified the Vite/React/Tailwind foundation, route table, page barrels, UI kit and portal layouts.
-- Human check:
+- Prompt (shortened): "Agent B (emp). Do S0-B client skeleton per AGENTS.md/contracts; verify, commit, update STATUS."
+- Result: Verified the client Sprint 0 skeleton against all 8 S0-B items; build/test/lint/brand-check green. No source edits (manager committed skeleton).
+- Human check: Manager checked routes/barrels/lib/UI kit against contracts §5.2–§5.5 and fixed the two missed manager-owned items in `client/vite.config.js` (`strictPort`, `@` alias); verify and brand-check green.
 
-### 2026-12-03 · B1–B8 · Kimi (kilo-auto/free)
-- Prompt (shortened): "Implement the Employee Portal inventory, stock-in, cut and history pages with four states, responsive tables/cards and tests."
-- Result: Inventory table/cards, searchable product picker, receipt form with preview, cut preview and over-cut guard, history filters, shared admin reuse.
-- Human check:
+### 2026-12-03 · B1-B8 · Kimi (kilo-auto/free)
+- Prompt (shortened): "Continue B1-B8 in worktree ../mb-emp; only edit pages/employee/** and features/inventory/**; use UI kit + contracts; usePortalBase for links; verify + brand-check + commit each task."
+- Result: Completed the remaining employee-portal acceptance criteria on top of the peer's B1-B4 work: roll drawer + RollList (B1), stock-in result panel with roll codes (B2), cut page adjust/damage actions (B3), history CSV export (B4), shared feature exports (B5), AdjustRollDialog + DamageRollDialog + schemas (B8), and Testing Library tests for stock-in and history plus cut mock update (B7). Files under client/src/features/inventory/** and client/src/pages/employee/**. `npm run verify` exit 0 (client 17, server 58, build OK); brand-check pass.
+- Human check: Manager reviewed the merged employee pages/dialogs and their tests; all UI paths use `usePortalBase`, four states are present, and the suite passed again after the B-branch merge on main.
 
-### 2026-12-03 · B follow-up · OpenCode (big-pickle)
-- Prompt (shortened): "Add a client test for the cut preview and over-cut disabled state."
-- Result: Testing Library test for `CutTapePage` covering 100 m → 65 m and the blocked 101 m state.
-- Human check:
+### 2026-12-03 · B6 · Kimi (kilo-auto/free)
+- Prompt (shortened): "Resume Agent B; finish anything half done then first unfinished task; same ownership + end-of-task routine."
+- Result: B6 polish/a11y — made ProductPicker fully keyboard-operable (Arrow keys, Enter, Escape, aria-activedescendant/controls, active highlight, scroll-into-view, memoized items) and added a keyboard test. Confirmed skeleton/empty/error/success states, responsive cards + overflow-x tables, and lib/format formatting across the four pages. Files: client/src/features/inventory/ProductPicker.jsx and __tests__/ProductPicker.test.jsx. `npm run verify` exit 0 (client 18, server 58, build OK, 0 lint problems); brand-check pass.
+- Human check: Manager reviewed the ProductPicker change and its keyboard test on the merged branch; full verify and brand-check passed after the merge.
 
 ## Admin (C)
 
 ### 2026-12-03 · C1–C6 · Freebuff CLI (DeepSeek V4.1 Flash)
-- Prompt (shortened): "Build the admin dashboard, product management and low-stock screens using the frozen UI kit and contracts, with fixtures for unmerged endpoints."
-- Result: Dashboard KPIs, low-stock panel, recent movements, quick actions, charts, products list/modal, low-stock page and tests.
-- Human check:
+- Prompt (shortened, no secrets): "You are Agent C (admin) ... build the admin dashboard, product management and low-stock screens; use only the UI kit and the contracts exactly, with fixtures for unmerged endpoints. End with npm run verify, brand-check, commit, STATUS and AI usage log."
+- Result: Dashboard (KPIs, low-stock alert/panel, recent movements, quick actions, lazy Recharts charts), products list with filters/table/cards, full low-stock page, create/edit product modal with zod validation and server field mapping, count badge, and two Testing Library tests. Files under `client/src/pages/admin/{dashboard,products,low-stock}/**` and `client/src/features/{admin,products}/**`.
+- Human check: Manager read `DashboardPage.jsx`, `DashboardCharts.jsx` and `ProductFormModal.jsx`; server errors (including DUPLICATE_SKU/422) map to fields, and the merged suite passes.
 
 ### 2026-12-03 · C5 follow-up · Freebuff CLI (DeepSeek V4.1 Flash)
-- Prompt (shortened): "Re-check the dashboard and finish the first unmet acceptance criterion."
-- Result: Chart-local loading/error/empty states and a mobile-wrap fix in the low-stock panel.
-- Human check:
+- Prompt (shortened, no secrets): "Re-check the admin dashboard against the brief; finish the first unmet acceptance criterion, then verify, brand-check, commit and update STATUS."
+- Result: Reworked `DashboardCharts.jsx` so each chart has its own loading, error and empty state in a fixed `h-72` body, and updated the lazy Suspense fallback in `DashboardPage.jsx` to match the loaded card headers and height. Prevents false empty copy and layout shift; includes a mobile-wrap fix in `LowStockPanel.jsx`.
+- Human check: Manager confirmed the card state branches and matching Suspense fallback in the merged code; layout height is fixed and verify is green.
 
-### 2026-12-03 · C follow-up · OpenCode (big-pickle)
-- Prompt (shortened): "Fix the remaining 375 px page-level overflow in the admin dashboard."
-- Result: Added `min-w-0` to the dashboard grid column; all routes now pass 375/768/1440 px overflow checks.
-- Human check:
+### 2026-12-03 · C3 follow-up · Freebuff CLI (DeepSeek V4.1 Flash)
+- Prompt (shortened, no secrets): "Audit the admin acceptance criteria against the current code and fix the first unmet one."
+- Result: Reworked the `/admin/products?new=1` handling in `ProductsPage.jsx` to open the create modal and remove the parameter from the URL immediately, per contracts 5.9, without closing the modal.
+- Human check: Manager verified commit `7dd6a3d` on main: the effect opens the modal from the query param and replaces the URL without the param; verify remains green.
+
+### 2026-12-03 · C-final-audit · Freebuff CLI (DeepSeek V4.1 Flash)
+- Prompt (shortened, no secrets): "Re-read AGENTS, STATUS and the brief; finish anything half done, then do the first unfinished task."
+- Result: Audited all owned admin files and acceptance criteria; found no unfinished owned code. Recorded the final audit in STATUS/admin.md. The only remaining item, the low-stock nav badge (CR-admin-1), stays blocked on manager-owned PortalLayout/config/nav.
+- Human check: Manager agrees admin-owned code is complete; CR-admin-1 is forwarded to the design agent (PortalLayout is design-owned, not manager-owned).
+
+### 2026-12-03 · C3-deep-link-follow-up · Freebuff CLI (DeepSeek V4.1 Flash)
+- Prompt (shortened, no secrets): "Re-read AGENTS, STATUS and the brief; finish anything half done, then do the first unfinished task."
+- Result: Fixed `/admin/products?new=1` to open the create modal and immediately remove `new` from the URL while keeping the modal open, per contracts 5.9. Changed `ProductsPage.jsx` to track create-modal state instead of deriving it from the query string.
+- Human check: Manager reviewed the merged `ProductsPage.jsx` create-modal state handling and ran verify/brand-check on main; both green.
 
 ## Data (D)
 
-### 2026-12-03 · D1–D2 · Hermes data agent
-- Prompt (shortened): "Generate 210 deterministic products, 12 vendors and roughly 700 rolls with a consistent append-only ledger and realistic low stock."
-- Result: Seeded catalogue, vendors, rolls, receipts/cuts/damage/adjustments, counters and enquiries.
-- Human check:
-
-### 2026-12-03 · D4–D7 · OpenCode (big-pickle)
-- Prompt (shortened): "Finish the data deliverables: smoke script, test log, README, architecture, demo script, AI usage, Render config and database export/import."
-- Result: `scripts/smoke.mjs`, `scripts/export-db.mjs`, `scripts/import-db.mjs`, `scripts/predeploy-check.mjs`, `render.yaml`, README, architecture and demo docs.
-- Human check:
+### 2026-12-03 · D4/D5 · Codex GPT-6
+- Prompt: Run the local seeded API smoke workflow and document QA results.
+- Result: Seeded the Agent D database, passed all 20 local smoke checks, verified seed/dashboard totals, and recorded automated and pending manual/deployment checks in `docs/TEST-LOG.md`.
+- Human check: Manager re-ran `npm run seed` on main (210 products, 12 vendors, 693 rolls, 1,837 transactions, 24 low-stock) and `scripts/smoke.mjs` against the merged app; all 20 checks passed (over-cut, four-decimal cut, exact remainder, damage and ledger included).
 
 ## Design (E)
 
-### 2026-12-03 · E1–E6 · Design agent
-- Prompt (shortened): "Build a premium B2B design system, public landing page, portal layouts and SEO artefacts without inventing company facts."
-- Result: Tokens, UI kit, public/portal layouts, landing sections, enquiry form, SEO metadata, sitemap generator and sample-value notice.
-- Human check:
-
-## Manager
-
-### 2026-12-03 · Bootstrap and final integration · OpenCode (big-pickle)
-- Prompt (shortened): "Act as manager: bootstrap the repository, complete the build, run contract, visual and responsive checks, and ship the docs and deployment artefacts."
-- Result: Repository initialization; dependency installation; seed and API smoke checks; browser walkthroughs at 375, 768 and 1440 px; production build; final documentation and export scripts.
-- Human check:
+No entries in `docs/ai-usage/design.md` on main at compile time.
