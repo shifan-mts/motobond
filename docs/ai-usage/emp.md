@@ -1,6 +1,11 @@
 # AI usage log: emp
 
 ### 2026-12-03 · S0-B · Kimi (kilo-auto/free)
-- Prompt (shortened): "Agent B (emp) for Motobond IMS. Do S0-B (client skeleton) per AGENTS.md and docs/02_CONTRACTS.md; build/verify, commit, update STATUS."
-- Result: Verified the client Sprint 0 skeleton in the shared tree against all 8 S0-B items (Vite/React/Tailwind, foundation files, route table incl. 4 public routes, page barrels, UI-kit with frozen props, theme/fonts, env-driven vite config, usePortalBase). Ran `npm run build -w client`, `npm run test -w client` (13/13), `npm run lint`, `npm run brand-check` — all green. Did not commit (no worktree; on main with peer work mixed in — see STATUS/emp.md CR-emp-1). No source files edited beyond STATUS/emp.md and this log.
+- Prompt (shortened): "Agent B (emp). Do S0-B client skeleton per AGENTS.md/contracts; verify, commit, update STATUS."
+- Result: Verified the client Sprint 0 skeleton against all 8 S0-B items; build/test/lint/brand-check green. No source edits (manager committed skeleton).
+- Human check: (left blank, the manager fills this in)
+
+### 2026-12-03 · B1-B8 · Kimi (kilo-auto/free)
+- Prompt (shortened): "Continue B1-B8 in worktree ../mb-emp; only edit pages/employee/** and features/inventory/**; use UI kit + contracts; usePortalBase for links; verify + brand-check + commit each task."
+- Result: Completed the remaining employee-portal acceptance criteria on top of the peer's B1-B4 work: roll drawer + RollList (B1), stock-in result panel with roll codes (B2), cut page adjust/damage actions (B3), history CSV export (B4), shared feature exports (B5), AdjustRollDialog + DamageRollDialog + schemas (B8), and Testing Library tests for stock-in and history plus cut mock update (B7). Files under client/src/features/inventory/** and client/src/pages/employee/**. `npm run verify` exit 0 (client 17, server 58, build OK); brand-check pass.
 - Human check: (left blank, the manager fills this in)

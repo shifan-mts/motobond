@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, History as HistoryIcon, SearchX } from 'lucide-react';
+import { ArrowRight, Download, History as HistoryIcon, SearchX } from 'lucide-react';
 import { PageHeader } from '../../../components/common/PageHeader.jsx';
 import { SearchInput } from '../../../components/common/SearchInput.jsx';
 import { EmptyState } from '../../../components/common/EmptyState.jsx';
 import { ErrorState } from '../../../components/common/ErrorState.jsx';
 import { StatusBadge } from '../../../components/common/StatusBadge.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
+import { Button } from '../../../components/ui/Button.jsx';
 import { Table, THead, TBody, TR, TH, TD } from '../../../components/ui/Table.jsx';
 import { Pagination } from '../../../components/ui/Pagination.jsx';
 import { TableSkeleton } from '../../../components/ui/Skeleton.jsx';
@@ -14,6 +15,58 @@ import { formatDateTime, formatMetres } from '../../../lib/format.js';
 import { useTransactions } from '../../../features/inventory/index.js';
 
 const TYPES = ['RECEIPT', 'CUT', 'ADJUSTMENT', 'DAMAGE'];
+
+function signedQuantity(txn) {
+  if (txn.type === 'RECEIPT') return txn.quantityM;
+  if (txn.type === 'CUT' || txn.type === 'DAMAGE') return -txn.quantityM;
+  return txn.afterM - txn.beforeM;
+}
+
+function csvCell(value) {
+  const text = value === null || value === undefined ? '' : String(value);
+  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function downloadCsv(rows) {
+  const header = [
+    'Date and time',
+    'Type',
+    'Product SKU',
+    'Product',
+    'Roll code',
+    'Quantity (m)',
+    'Before (m)',
+    'After (m)',
+    'Vendor or reference',
+    'Performed by',
+  ];
+  const lines = rows.map((txn) =>
+    [
+      formatDateTime(txn.createdAt),
+      txn.type,
+      txn.product.sku,
+      txn.product.name,
+      txn.rollCode,
+      signedQuantity(txn),
+      txn.beforeM,
+      txn.afterM,
+      txn.vendor ? txn.vendor.name : txn.reference || txn.notes || '',
+      txn.performedBy,
+    ]
+      .map(csvCell)
+      .join(','),
+  );
+  const csv = [header.join(','), ...lines].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `motobond-history-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 
 export default function HistoryPage() {
   const [search, setSearch] = useState('');
@@ -53,6 +106,17 @@ export default function HistoryPage() {
       <PageHeader
         title="Movement history"
         description="An append-only ledger of every receipt, cut, adjustment and damage event, newest first."
+        actions={
+          <Button
+            variant="outline"
+            size="md"
+            disabled={transactions.length === 0}
+            leftIcon={<Download className="h-4 w-4" />}
+            onClick={() => downloadCsv(transactions)}
+          >
+            Export CSV
+          </Button>
+        }
       />
 
       <Card className="mb-4">
@@ -239,6 +303,12 @@ export default function HistoryPage() {
             total={meta?.total}
             onPageChange={setPage}
           />
+          {meta && meta.totalPages > 1 && (
+            <p className="px-1 text-[11px] text-ink-soft">
+              CSV export includes the current page ({transactions.length} of {meta.total} movements). Use the filters or
+              page controls to narrow the export.
+            </p>
+          )}
         </>
       )}
     </>

@@ -17,7 +17,14 @@ import { StatusBadge } from '../../../components/common/StatusBadge.jsx';
 import { Seo } from '../../../seo/Seo.jsx';
 import { formatDate, formatMetres } from '../../../lib/format.js';
 import { usePortalBase } from '../../../lib/hooks.js';
-import { ProductPicker, useCutRoll, useProduct, useProductRolls } from '../../../features/inventory/index.js';
+import {
+  ProductPicker,
+  useCutRoll,
+  useProduct,
+  useProductRolls,
+  AdjustRollDialog,
+  DamageRollDialog,
+} from '../../../features/inventory/index.js';
 import { cutSchema } from '../../../features/inventory/schemas.js';
 
 function trim3(value) {
@@ -29,6 +36,8 @@ export default function CutTapePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [selectedRollId, setSelectedRollId] = useState('');
+  const [adjustOpen, setAdjustOpen] = useState(false);
+  const [damageOpen, setDamageOpen] = useState(false);
   const productApplied = useRef(false);
   const rollApplied = useRef(false);
 
@@ -293,6 +302,19 @@ export default function CutTapePage() {
                   </dd>
                 </div>
               </dl>
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-surface-border pt-4">
+                <Button variant="outline" size="sm" onClick={() => setAdjustOpen(true)}>
+                  Adjust length
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-danger hover:bg-red-50"
+                  onClick={() => setDamageOpen(true)}
+                >
+                  Mark damaged
+                </Button>
+              </div>
               {overLimit && (
                 <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-danger">
                   Cut exceeds the remaining length. Reduce the length to continue.
@@ -323,6 +345,9 @@ export default function CutTapePage() {
           )}
         </div>
       </div>
+
+      <AdjustRollDialog open={adjustOpen} roll={selectedRoll} onClose={() => setAdjustOpen(false)} />
+      <DamageRollDialog open={damageOpen} roll={selectedRoll} onClose={() => setDamageOpen(false)} />
     </>
   );
 }

@@ -32,3 +32,22 @@ export const cutSchema = z.object({
   notes: z.string().max(500).optional(),
   performedBy: z.string().max(120).optional(),
 });
+
+export const damageSchema = z.object({
+  notes: z.string().trim().min(1, 'Add a note describing the damage.').max(500),
+  performedBy: z.string().max(120).optional(),
+});
+
+// The maximum new remaining length is the roll's received length, so the
+// schema is built per roll. newRemainingM may be 0 (depletes the roll).
+export function makeAdjustSchema(receivedLengthM) {
+  const max = Number(receivedLengthM) || 0;
+  return z.object({
+    newRemainingM: z
+      .number({ invalid_type_error: 'Enter a valid length.' })
+      .min(0, 'Length cannot be negative.')
+      .max(max, `Cannot exceed the received length of ${max} m.`),
+    reason: z.string().trim().min(1, 'Add a reason for the adjustment.').max(500),
+    performedBy: z.string().max(120).optional(),
+  });
+}
