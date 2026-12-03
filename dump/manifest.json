@@ -1,0 +1,12 @@
+{
+  "database": "motobond_ims",
+  "exportedAt": "2026-12-03T05:40:55.272Z",
+  "collections": {
+    "counters": 2,
+    "enquiries": 0,
+    "products": 210,
+    "rolls": 693,
+    "stocktransactions": 1837,
+    "vendors": 12
+  }
+}

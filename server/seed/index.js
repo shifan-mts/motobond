@@ -156,6 +156,36 @@ export async function seedDatabase({ log = true } = {}) {
     { _id: 'txn', seq: txns.length },
   ]);
 
+  const sampleEnquiries = [
+    {
+      name: 'Northline Auto Components',
+      email: 'sourcing@northline.example',
+      phone: '+91 80 4000 1200',
+      company: 'Northline Auto Components',
+      message: 'We need a 12 mm VHB roll for exterior trim trials. Please share lead time and a sample.',
+      productInterest: 'VHB Acrylic Foam',
+      createdAt: new Date(anchor.getTime() - 6 * 86400000),
+    },
+    {
+      name: 'Sundara Interiors',
+      email: 'projects@sundara.example',
+      phone: '+91 44 4000 3300',
+      company: 'Sundara Interiors',
+      message: 'Looking for a low-residue masking tape for a premium paint line. What widths do you stock?',
+      productInterest: 'Masking & Paint',
+      createdAt: new Date(anchor.getTime() - 3 * 86400000),
+    },
+    {
+      name: 'Kaveri Harness Systems',
+      email: 'purchase@kaveri.example',
+      company: 'Kaveri Harness Systems',
+      message: 'Please quote friction tape for wire harness bundling, approximately 40 rolls monthly.',
+      productInterest: 'Wire Harness',
+      createdAt: new Date(anchor.getTime() - 86400000),
+    },
+  ];
+  await Enquiry.insertMany(sampleEnquiries);
+
   const summary = await getSummary();
   const counts = {
     products: insertedProducts.length,
@@ -168,6 +198,7 @@ export async function seedDatabase({ log = true } = {}) {
     damages: txnDocs.filter((t) => t.type === 'DAMAGE').length,
     depletedRolls: rollDocs.filter((r) => r.status === 'DEPLETED').length,
     damagedRolls: rollDocs.filter((r) => r.status === 'DAMAGED').length,
+    enquiries: sampleEnquiries.length,
   };
 
   if (log) {
@@ -181,6 +212,7 @@ export async function seedDatabase({ log = true } = {}) {
     console.log(`  inventory value: INR ${summary.inventoryValue}`);
     console.log(`  low-stock:       ${summary.lowStockCount}`);
     console.log(`  dashboard:       ${JSON.stringify(summary)}`);
+    console.log(`  enquiries:       ${counts.enquiries}`);
   }
 
   return { counts, summary };
