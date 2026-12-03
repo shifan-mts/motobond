@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Motobond Industries">
+  <rect width="1200" height="630" fill="#0B1F3A" />
+  <path d="M0 470 L1200 320 L1200 630 L0 630 Z" fill="#16304A" />
+  <circle cx="980" cy="170" r="120" fill="#F97316" opacity="0.18" />
+  <circle cx="980" cy="170" r="72" fill="#F97316" />
+  <text x="90" y="300" font-family="Inter, sans-serif" font-size="86" font-weight="700" fill="#FFFFFF">Motobond Industries</text>
+  <text x="90" y="370" font-family="Inter, sans-serif" font-size="34" fill="#9BB0CB">Automotive adhesive tapes, engineered for the line.</text>
+  <text x="90" y="540" font-family="JetBrains Mono, monospace" font-size="24" fill="#F97316">ROLL-LEVEL INVENTORY · PRECISE CUTTING</text>
+</svg>

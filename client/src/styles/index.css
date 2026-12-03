@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-surface font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-accent-200 text-brand-900;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent-500 ring-offset-2 ring-offset-white;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-semibold tracking-tight text-brand-900;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .mono {
+    @apply font-mono tabular-nums;
+  }
+
+  .card-surface {
+    @apply rounded-card border border-surface-border bg-white shadow-card;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-brand-900;
+  }
+
+  .input-base {
+    @apply w-full rounded-input border border-surface-border bg-white px-3 py-2 text-sm text-ink shadow-sm transition placeholder:text-ink-soft hover:border-brand-300 focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/30 disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-muted;
+  }
+
+  .input-invalid {
+    @apply border-danger focus:border-danger focus:ring-danger/25;
+  }
+
+  .scroll-x {
+    @apply -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0;
+  }
+
+  .link-underline {
+    @apply underline decoration-brand-300 decoration-1 underline-offset-4 transition hover:decoration-accent-500;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .bg-brand-mesh {
+    background-color: #0b1f3a;
+    background-image:
+      radial-gradient(60rem 30rem at 110% -10%, rgb(249 115 22 / 0.22), transparent 60%),
+      radial-gradient(50rem 26rem at -10% 10%, rgb(30 58 95 / 0.9), transparent 55%),
+      linear-gradient(to bottom right, #0b1f3a, #071628);
+  }
+}

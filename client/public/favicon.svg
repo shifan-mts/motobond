@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Motobond Industries">
+  <rect width="64" height="64" rx="14" fill="#0B1F3A" />
+  <path d="M14 42V22h6l6 10 6-10h6v20h-6V32l-6 9-6-9v10z" fill="#FFFFFF" />
+  <circle cx="48" cy="24" r="7" fill="#F97316" />
+</svg>
