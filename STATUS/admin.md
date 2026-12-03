@@ -1,10 +1,11 @@
 # STATUS admin
-Updated: 2026-12-03 11:05
+Updated: 2026-12-03 12:25
 ## Done
 - C2: `/admin/products` list with debounced search, category/status/sort filters, paginated desktop table and mobile cards, stock badge from `stock.severity`, muted inactive rows, empty/error/loading states.
 - C1: `/admin/dashboard` with four KPI cards from `/dashboard/summary`, prominent low-stock alert, top-8 low-stock panel with severity/shortfall/"Receive stock" links, recent 10 movements, and quick actions.
 - C4: `/admin/low-stock` full list with severity filter and shortfall CTAs; `features/admin/LowStockBadge.jsx` count badge (hidden at zero) using `/dashboard/summary`.
 - C3: create/edit product modal with all PRD fields (including active), react-hook-form + zod matching server limits, live SKU upper-casing, `DUPLICATE_SKU` and 422 field mapping, deep link `?new=1`, `ConfirmDialog` deactivate/activate, invalidation of `['products']`, `['product']`, `['dashboard']`.
+- C3 follow-up: opening `/admin/products?new=1` now removes `new` from the URL immediately after the create modal opens, per contracts 5.9, while keeping the modal open until it is dismissed.
 - C5: Recharts stock-by-category and 14-day movement trend, lazy-loaded in a separate `DashboardCharts` chunk with accessible titles and screen-reader summaries.
 - C5 follow-up: each chart now owns its loading, error and empty state inside a fixed-height card, and the Suspense fallback mirrors the loaded card headers and body height, so no false "no stock" copy appears while one query is pending and nothing shifts when the chart chunk arrives.
 - C6: Tests for product-form validation/SKU casing and dashboard low-stock rendering against mocked API fixtures.
