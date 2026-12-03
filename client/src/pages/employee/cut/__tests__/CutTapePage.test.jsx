@@ -27,6 +27,8 @@ vi.mock('../../../../features/inventory/index.js', () => ({
   useProduct: () => ({ data: product }),
   useProductRolls: () => ({ data: [roll], isLoading: false, isSuccess: true, isError: false }),
   useCutRoll: () => ({ mutateAsync: vi.fn() }),
+  AdjustRollDialog: () => null,
+  DamageRollDialog: () => null,
 }));
 
 function renderCut() {

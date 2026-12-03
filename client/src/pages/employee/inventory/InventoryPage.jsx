@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Boxes, PackagePlus, Scissors, SearchX, TriangleAlert } from 'lucide-react';
+import { Boxes, Eye, PackagePlus, Scissors, SearchX, TriangleAlert } from 'lucide-react';
 import { PageHeader } from '../../../components/common/PageHeader.jsx';
 import { SearchInput } from '../../../components/common/SearchInput.jsx';
 import { EmptyState } from '../../../components/common/EmptyState.jsx';
@@ -8,6 +8,7 @@ import { ErrorState } from '../../../components/common/ErrorState.jsx';
 import { RollProgress } from '../../../components/common/RollProgress.jsx';
 import { StatusBadge } from '../../../components/common/StatusBadge.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
+import { Drawer } from '../../../components/ui/Drawer.jsx';
 import { Table, THead, TBody, TR, TH, TD } from '../../../components/ui/Table.jsx';
 import { Pagination } from '../../../components/ui/Pagination.jsx';
 import { TableSkeleton } from '../../../components/ui/Skeleton.jsx';
@@ -15,7 +16,13 @@ import { Seo } from '../../../seo/Seo.jsx';
 import { formatMetres, formatNumber } from '../../../lib/format.js';
 import { usePortalBase } from '../../../lib/hooks.js';
 import { CATEGORIES, categoryChip } from '../../../config/categories.js';
-import { useProducts } from '../../../features/inventory/index.js';
+import {
+  useProducts,
+  useProductRolls,
+  RollList,
+  AdjustRollDialog,
+  DamageRollDialog,
+} from '../../../features/inventory/index.js';
 
 const PAGE_SIZE = 12;
 
@@ -25,6 +32,13 @@ export default function InventoryPage() {
   const [category, setCategory] = useState('');
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [page, setPage] = useState(1);
+  const [openProduct, setOpenProduct] = useState(null);
+  const [rollStatus, setRollStatus] = useState('AVAILABLE');
+  const [adjustRoll, setAdjustRoll] = useState(null);
+  const [damageRoll, setDamageRoll] = useState(null);
+
+  const rollsQuery = useProductRolls(openProduct ? openProduct.id : '', rollStatus);
+  const rolls = rollsQuery.data || [];
 
   const params = useMemo(
     () => ({
@@ -211,6 +225,17 @@ export default function InventoryPage() {
                     </TD>
                     <TD>
                       <div className="flex justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenProduct(product);
+                            setRollStatus('AVAILABLE');
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-2 py-1 text-xs font-medium text-brand-800 transition hover:bg-brand-50"
+                        >
+                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          Rolls
+                        </button>
                         <Link
                           to={`${base}/stock-in?product=${product.id}`}
                           className="inline-flex items-center gap-1 rounded-lg border border-surface-border px-2 py-1 text-xs font-medium text-brand-800 transition hover:bg-brand-50"
@@ -268,6 +293,17 @@ export default function InventoryPage() {
                   />
                 </div>
                 <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenProduct(product);
+                      setRollStatus('AVAILABLE');
+                    }}
+                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-surface-border px-3 py-2 text-xs font-medium text-brand-800"
+                  >
+                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    Rolls
+                  </button>
                   <Link
                     to={`${base}/stock-in?product=${product.id}`}
                     className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-surface-border px-3 py-2 text-xs font-medium text-brand-800"
@@ -300,6 +336,86 @@ export default function InventoryPage() {
           />
         </>
       )}
+
+      <Drawer
+        open={Boolean(openProduct)}
+        onClose={() => setOpenProduct(null)}
+        title={openProduct ? openProduct.name : 'Rolls'}
+        description={openProduct ? `${openProduct.sku} · ${openProduct.category}` : undefined}
+        footer={
+          openProduct ? (
+            <>
+              <Link
+                to={`${base}/stock-in?product=${openProduct.id}`}
+                className="inline-flex h-10 items-center gap-2 rounded-input border border-surface-border bg-white px-4 text-sm font-medium text-brand-900 transition hover:bg-brand-50"
+              >
+                <PackagePlus className="h-4 w-4" aria-hidden="true" />
+                Add stock
+              </Link>
+              <Link
+                to={`${base}/cut?product=${openProduct.id}`}
+                className="inline-flex h-10 items-center gap-2 rounded-input bg-accent-500 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-accent-600"
+              >
+                <Scissors className="h-4 w-4" aria-hidden="true" />
+                Cut tape
+              </Link>
+            </>
+          ) : null
+        }
+      >
+        <div className="mb-4 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setRollStatus('AVAILABLE')}
+            aria-pressed={rollStatus === 'AVAILABLE'}
+            className={`inline-flex h-9 items-center rounded-input border px-3 text-xs font-medium transition ${
+              rollStatus === 'AVAILABLE'
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                : 'border-surface-border bg-white text-brand-800 hover:bg-brand-50'
+            }`}
+          >
+            Available
+          </button>
+          <button
+            type="button"
+            onClick={() => setRollStatus('all')}
+            aria-pressed={rollStatus === 'all'}
+            className={`inline-flex h-9 items-center rounded-input border px-3 text-xs font-medium transition ${
+              rollStatus === 'all'
+                ? 'border-brand-300 bg-brand-50 text-brand-900'
+                : 'border-surface-border bg-white text-brand-800 hover:bg-brand-50'
+            }`}
+          >
+            All rolls
+          </button>
+        </div>
+
+        {rollsQuery.isLoading && (
+          <div className="space-y-3" role="status" aria-label="Loading rolls">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-28 animate-pulse rounded-card bg-slate-200/70" />
+            ))}
+          </div>
+        )}
+
+        {rollsQuery.isError && <ErrorState error={rollsQuery.error} onRetry={() => rollsQuery.refetch()} />}
+
+        {rollsQuery.isSuccess && (
+          <RollList
+            rolls={rolls}
+            onAdjust={(roll) => setAdjustRoll(roll)}
+            onDamage={(roll) => setDamageRoll(roll)}
+            emptyMessage={
+              rollStatus === 'AVAILABLE'
+                ? 'No available rolls for this product.'
+                : 'No rolls have been received for this product yet.'
+            }
+          />
+        )}
+      </Drawer>
+
+      <AdjustRollDialog open={Boolean(adjustRoll)} roll={adjustRoll} onClose={() => setAdjustRoll(null)} />
+      <DamageRollDialog open={Boolean(damageRoll)} roll={damageRoll} onClose={() => setDamageRoll(null)} />
     </>
   );
 }

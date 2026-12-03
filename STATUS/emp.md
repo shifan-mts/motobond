@@ -1,23 +1,20 @@
 # STATUS emp
-Updated: 2026-12-03 11:05 local
+Updated: 2026-12-03 11:35 local (worktree ../mb-emp, branch agent/emp)
 ## Done
-- S0-B (client skeleton): VERIFIED complete in the shared working tree. All 8 items present:
-  1. Vite + React 18 + Tailwind 3.4, deps per contracts 5.1, dev proxy `/api` -> API_PROXY_TARGET. (Minor: no `@`->src alias; unused.)
-  2. Foundation files present: main.jsx, App.jsx, routes.jsx (all routes incl. 4 public), lib/{api,queryKeys,format,hooks}.js (usePortalBase present), config/{nav,categories}.js.
-  3. Page barrels present: pages/employee/index.js, pages/admin/index.js, pages/landing/index.js (LandingPage + NotFoundPage).
-  4. UI kit present with frozen props (components/ui/*, components/common/*, components/layout/*); features/admin/LowStockBadge.jsx; features/inventory/index.js.
-  5. Tailwind theme tokens + Inter/JetBrains Mono fonts.
-  6. Client scripts dev/build/preview/lint/test; passing tests (13 client tests green).
-  7. vite.config.js reads VITE_PORT + API_PROXY_TARGET from env. (Minor: strictPort is false, spec says true; manager-owned file.)
-  8. usePortalBase + public routes /products /industries /capabilities /contact -> LandingPage.
-- Verification run 11:00-11:05: `npm run build -w client` PASS, `npm run test -w client` PASS (13/13), `npm run lint` PASS, `npm run brand-check` PASS (207 files).
+- S0-B: verified complete (build/test/lint/brand-check green) — foundation skeleton committed by manager.
+- B1 Inventory: added roll drawer (open product -> individual rolls) with RollList (roll code, vendor, received date, received length, remaining + RollProgress, status), AVAILABLE/All toggle, loading/empty/error states, links to stock-in/cut via usePortalBase. Files: pages/employee/inventory/InventoryPage.jsx, features/inventory/RollList.jsx.
+- B2 Add stock: added success result panel listing new roll codes with "Add more" and "View inventory" (usePortalBase). File: pages/employee/stock-in/StockInPage.jsx.
+- B3 Cut: added "Adjust length" and "Mark damaged" actions on the selected roll (dialogs). File: pages/employee/cut/CutTapePage.jsx.
+- B4 History: added Export CSV of the current filtered page (signed quantity, before->after) with a note when more pages exist. File: pages/employee/history/HistoryPage.jsx.
+- B5 Shared components: features/inventory/index.js now exports RollList, AdjustRollDialog, DamageRollDialog and schemas; pages reuse them (admin mounts same page components).
+- B8 Adjust: AdjustRollDialog (new remaining 0..received, reason required, before/after preview, 409/422 mapped, 0 depletes) + DamageRollDialog (note required). Files: features/inventory/{AdjustRollDialog,DamageRollDialog}.jsx, schemas.js (damageSchema, makeAdjustSchema).
+- B7 Tests: added StockInPage (preview maths + vendor validation) and HistoryPage (render + CSV button + type filter) tests mocking lib/api.js; updated cut test mock for new dialog exports. 17 client tests pass.
+- Verify: `npm run verify` exit 0 (client 17, server 58, build OK); `npm run brand-check` pass (218 files).
 ## In progress
-- none (employee portal B1-B8 implemented by a concurrent peer in pages/employee/{inventory,stock-in,cut,history}/; left untouched per user instruction to wait, then verify).
+- none
 ## Next
-- Await manager: commit the foundation skeleton (see Blockers) and confirm worktree setup.
+- Await manager merge of agent/emp; then B6 cross-view polish if requested.
 ## Blockers / change requests
-- CR-emp-1: No git worktree `../mb-emp` exists; session is on `main`. Cannot commit to `main` safely (AGENTS.md forbids; Agent C's uncommitted admin edits are mixed into client/). Manager to commit the skeleton during integration.
-- CR-emp-2: client/vite.config.js (manager-owned) — set `strictPort: true` and add `resolve.alias['@'] = src` to fully match S0-B items 1 & 7. Not edited by me (manager-owned).
-- CR-emp-3: components/common/StatusBadge.jsx earlier imported `./Badge.jsx` (Badge lives in ui/). Build/tests now pass, so this was resolved by Agent E; no action needed.
+- none
 ## Dependencies added
 - none

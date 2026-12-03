@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Calculator, PackagePlus } from 'lucide-react';
+import { Calculator, CheckCircle2, PackagePlus } from 'lucide-react';
 import { PageHeader } from '../../../components/common/PageHeader.jsx';
 import { Card, CardHeader, CardTitle } from '../../../components/ui/Card.jsx';
 import { FormField } from '../../../components/ui/FormField.jsx';
@@ -13,6 +13,7 @@ import { Textarea } from '../../../components/ui/Textarea.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Seo } from '../../../seo/Seo.jsx';
 import { formatINR, formatMetres, formatNumber } from '../../../lib/format.js';
+import { usePortalBase } from '../../../lib/hooks.js';
 import { ProductPicker, useCreateReceipt, useProduct, useVendors } from '../../../features/inventory/index.js';
 import { stockInSchema } from '../../../features/inventory/schemas.js';
 
@@ -24,7 +25,9 @@ export default function StockInPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const presetId = searchParams.get('product');
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [lastResult, setLastResult] = useState(null);
   const presetApplied = useRef(false);
+  const base = usePortalBase();
 
   const presetQuery = useProduct(presetId, { enabled: Boolean(presetId) && !presetApplied.current });
   const vendorsQuery = useVendors({ status: 'active', limit: 100 });
@@ -115,6 +118,7 @@ export default function StockInPage() {
       };
       const result = await receipt.mutateAsync(payload);
       const codes = result.rolls.map((roll) => roll.rollCode);
+      setLastResult({ codes, productName: selectedProduct.name, count: result.rolls.length });
       toast.success(
         `${result.rolls.length} roll${result.rolls.length === 1 ? '' : 's'} received`,
         { description: codes.slice(0, 3).join(', ') + (codes.length > 3 ? ` +${codes.length - 3} more` : '') },
@@ -153,6 +157,41 @@ export default function StockInPage() {
         title="Add stock"
         description="Receive one or more rolls of a product from a vendor. Each roll gets its own ID and ledger receipt."
       />
+
+      {lastResult && (
+        <Card className="mb-6 border-emerald-200 bg-emerald-50/50">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-success">
+              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-brand-900">
+                {lastResult.count} roll{lastResult.count === 1 ? '' : 's'} added to {lastResult.productName}
+              </p>
+              <p className="mt-1 break-words font-mono text-xs text-ink-muted">{lastResult.codes.join(', ')}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" onClick={() => setLastResult(null)}>
+                  Add more
+                </Button>
+                <Link
+                  to={`${base}/inventory`}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-surface-border bg-white px-3 text-xs font-medium text-brand-900 transition hover:bg-brand-50"
+                >
+                  View inventory
+                </Link>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLastResult(null)}
+              className="rounded-lg p-1 text-ink-muted transition hover:bg-white hover:text-brand-900"
+              aria-label="Dismiss receipt summary"
+            >
+              ×
+            </button>
+          </div>
+        </Card>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
         <Card>
