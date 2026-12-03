@@ -1,0 +1,150 @@
+@host = http://localhost:5000
+@productId = 6650a1b2c3d4e5f6a7b8c9d0
+@vendorId = 6650a1b2c3d4e5f6a7b8c9d1
+@rollId = 6650a1b2c3d4e5f6a7b8c9d2
+
+### Health
+GET {{host}}/api/health
+
+### Meta: categories
+GET {{host}}/api/meta/categories
+
+### Products: list (search, category, status, lowStock, sort, pagination)
+GET {{host}}/api/products?search=vhb&status=active&lowStock=false&sort=-availableMetres&page=1&limit=20
+
+### Products: detail
+GET {{host}}/api/products/{{productId}}
+
+### Products: rolls (status filter, FIFO)
+GET {{host}}/api/products/{{productId}}/rolls?status=AVAILABLE
+
+### Products: create
+POST {{host}}/api/products
+Content-Type: application/json
+
+{
+  "sku": "MB-VHB-0042",
+  "name": "Motobond ProSeries VHB Acrylic Foam Tape 12mm",
+  "category": "VHB Acrylic Foam",
+  "widthMm": 12,
+  "thicknessMm": 1.1,
+  "brand": "Motobond ProSeries",
+  "description": "",
+  "standardRollLengthM": 33,
+  "purchasePricePerMetre": 38.5,
+  "sellingPricePerMetre": 52,
+  "minStockM": 200
+}
+
+### Products: update
+PATCH {{host}}/api/products/{{productId}}
+Content-Type: application/json
+
+{ "sellingPricePerMetre": 55 }
+
+### Products: deactivate
+PATCH {{host}}/api/products/{{productId}}/deactivate
+
+### Products: activate
+PATCH {{host}}/api/products/{{productId}}/activate
+
+### Inventory: receipt (create rolls)
+POST {{host}}/api/inventory/receipts
+Content-Type: application/json
+
+{
+  "productId": "{{productId}}",
+  "vendorId": "{{vendorId}}",
+  "rollsCount": 3,
+  "lengthPerRollM": 100,
+  "purchaseReference": "INV-1042",
+  "performedBy": "Floor Operator"
+}
+
+### Inventory: cut (rejects over-cut)
+POST {{host}}/api/inventory/cuts
+Content-Type: application/json
+
+{
+  "productId": "{{productId}}",
+  "rollId": "{{rollId}}",
+  "cutLengthM": 35,
+  "reference": "Order #402"
+}
+
+### Inventory: damage a roll
+POST {{host}}/api/inventory/rolls/{{rollId}}/damage
+Content-Type: application/json
+
+{ "notes": "Torn edge during handling" }
+
+### Inventory: adjust remaining length
+POST {{host}}/api/inventory/rolls/{{rollId}}/adjust
+Content-Type: application/json
+
+{ "newRemainingM": 90, "reason": "Physical recount" }
+
+### Inventory: rolls list
+GET {{host}}/api/inventory/rolls?productId={{productId}}&status=AVAILABLE&page=1&limit=20
+
+### Inventory: transactions list
+GET {{host}}/api/inventory/transactions?type=CUT&productId={{productId}}&from=2026-01-01&to=2026-12-31&page=1&limit=20
+
+### Vendors: list
+GET {{host}}/api/vendors?search=sample&status=active&page=1&limit=20
+
+### Vendors: detail
+GET {{host}}/api/vendors/{{vendorId}}
+
+### Vendors: create
+POST {{host}}/api/vendors
+Content-Type: application/json
+
+{
+  "name": "Shree Balaji Adhesives",
+  "contactPerson": "Rakesh Mehta",
+  "email": "sales@balaji.example.com",
+  "phone": "+91 98200 11111",
+  "address": "MIDC, Pune",
+  "gstNumber": "27AAAAA0000A1Z5"
+}
+
+### Vendors: update
+PATCH {{host}}/api/vendors/{{vendorId}}
+Content-Type: application/json
+
+{ "phone": "+91 90000 00000" }
+
+### Vendors: purchases
+GET {{host}}/api/vendors/{{vendorId}}/purchases
+
+### Dashboard: summary
+GET {{host}}/api/dashboard/summary
+
+### Dashboard: low stock
+GET {{host}}/api/dashboard/low-stock?limit=50
+
+### Dashboard: recent movements
+GET {{host}}/api/dashboard/recent-movements?limit=10
+
+### Dashboard: stock by category
+GET {{host}}/api/dashboard/stock-by-category
+
+### Dashboard: movement trend
+GET {{host}}/api/dashboard/movement-trend?days=14
+
+### Enquiries: create
+POST {{host}}/api/enquiries
+Content-Type: application/json
+
+{
+  "name": "Ananya Sharma",
+  "email": "ananya@example.com",
+  "phone": "+91 90000 12345",
+  "company": "Sharma Motors",
+  "message": "We need VHB tape for 500 vehicles.",
+  "productInterest": "VHB Acrylic Foam"
+}
+
+### Enquiries: list
+GET {{host}}/api/enquiries?page=1&limit=20
