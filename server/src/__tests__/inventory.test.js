@@ -148,6 +148,38 @@ describe('cuts (PRD worked example)', () => {
     expect(roll.remainingLengthMm).toBe(50000);
   });
 
+  it('stores fractional cuts exactly with no floating-point residue', async () => {
+    const { product, receipt } = await makeStock({ lengthPerRollM: 50 });
+    const productId = product._id.toString();
+    const rollId = receipt.body.data.rolls[0].id;
+    const cut = await api().post('/api/inventory/cuts').send({ productId, rollId, cutLengthM: 12.5 });
+    expect(cut.status).toBe(200);
+    expect(cut.body.data.roll.remainingLengthM).toBe(37.5);
+    const roll = await Roll.findById(rollId).lean();
+    expect(roll.remainingLengthMm).toBe(37500);
+    const txn = await StockTransaction.findById(cut.body.data.transaction.id).lean();
+    expect(txn.quantityMm).toBe(12500);
+    expect(txn.beforeMm).toBe(50000);
+    expect(txn.afterMm).toBe(37500);
+  });
+
+  it('allows only one of two simultaneous 60 m cuts on a 100 m roll', async () => {
+    const { product, receipt } = await makeStock({ lengthPerRollM: 100 });
+    const productId = product._id.toString();
+    const rollId = receipt.body.data.rolls[0].id;
+    const attempts = await Promise.all([
+      api().post('/api/inventory/cuts').send({ productId, rollId, cutLengthM: 60 }),
+      api().post('/api/inventory/cuts').send({ productId, rollId, cutLengthM: 60 }),
+    ]);
+    const statuses = attempts.map((res) => res.status).sort();
+    expect(statuses).toEqual([200, 409]);
+    const failed = attempts.find((res) => res.status === 409);
+    expect(failed.body.error.code).toBe('INSUFFICIENT_ROLL_LENGTH');
+    const roll = await Roll.findById(rollId).lean();
+    expect(roll.remainingLengthMm).toBe(40000);
+    expect(await StockTransaction.countDocuments({ rollId, type: 'CUT' })).toBe(1);
+  });
+
   it('rejects cuts on depleted rolls, wrong products, inactive products and unknown rolls', async () => {
     const { product, receipt } = await makeStock({ lengthPerRollM: 10 });
     const productId = product._id.toString();
