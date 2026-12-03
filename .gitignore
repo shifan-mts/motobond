@@ -10,3 +10,4 @@ coverage/
 .idea/
 # Keep the PRD outside the repository; never commit it
 *.pdf
+.playwright-mcp/
