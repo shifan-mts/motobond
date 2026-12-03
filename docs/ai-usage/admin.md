@@ -14,3 +14,8 @@
 - Prompt (shortened, no secrets): "Audit the admin acceptance criteria against the current code and fix the first unmet one."
 - Result: Reworked the `/admin/products?new=1` handling in `ProductsPage.jsx` to open the create modal and remove the parameter from the URL immediately, per contracts 5.9, without closing the modal.
 - Human check:
+
+### 2026-12-03 · C-final-audit · Freebuff CLI (DeepSeek V4.1 Flash)
+- Prompt (shortened, no secrets): "Re-read AGENTS, STATUS and the brief; finish anything half done, then do the first unfinished task."
+- Result: Audited all owned admin files and acceptance criteria; found no unfinished owned code. Recorded the final audit in STATUS/admin.md. The only remaining item, the low-stock nav badge (CR-admin-1), stays blocked on manager-owned PortalLayout/config/nav.
+- Human check:
