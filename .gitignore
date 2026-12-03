@@ -11,3 +11,15 @@ coverage/
 # Keep the PRD outside the repository; never commit it
 *.pdf
 .playwright-mcp/
+# Agent context files (not part of the deliverable)
+AGENTS.md
+AGENT_PROMPTS.md
+MANAGER_RUNBOOK.md
+AGENT_E_design-landing-uikit.md
+README_KIT.md
+01_FULL_REPORT.md
+agents/
+STATUS/
+docs/AGENT_PROMPTS.md
+docs/MANAGER_RUNBOOK.md
+docs/ai-usage/
