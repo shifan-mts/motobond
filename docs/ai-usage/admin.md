@@ -9,3 +9,8 @@
 - Prompt (shortened, no secrets): "Re-check the admin dashboard against the brief; finish the first unmet acceptance criterion, then verify, brand-check, commit and update STATUS."
 - Result: Reworked `DashboardCharts.jsx` so each chart has its own loading, error and empty state in a fixed `h-72` body, and updated the lazy Suspense fallback in `DashboardPage.jsx` to match the loaded card headers and height. Prevents false empty copy and layout shift; includes a mobile-wrap fix in `LowStockPanel.jsx`.
 - Human check:
+
+### 2026-12-03 · C3 follow-up · Freebuff CLI (DeepSeek V4.1 Flash)
+- Prompt (shortened, no secrets): "Audit the admin acceptance criteria against the current code and fix the first unmet one."
+- Result: Reworked the `/admin/products?new=1` handling in `ProductsPage.jsx` to open the create modal and remove the parameter from the URL immediately, per contracts 5.9, without closing the modal.
+- Human check:

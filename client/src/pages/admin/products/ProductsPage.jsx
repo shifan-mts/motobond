@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Package, Plus, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -28,9 +28,20 @@ export default function ProductsPage() {
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState(null);
   const [confirming, setConfirming] = useState(null);
+  const [createOpen, setCreateOpen] = useState(false);
 
-  const creating = searchParams.get('new') === '1';
-  const formOpen = creating || Boolean(editing);
+  // Deep link `/admin/products?new=1` opens the create modal and is then
+  // removed from the URL, per contracts 5.9.
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      setCreateOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('new');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  const formOpen = createOpen || Boolean(editing);
 
   const params = useMemo(
     () => ({
@@ -65,12 +76,11 @@ export default function ProductsPage() {
   }
 
   function openCreate() {
-    const next = new URLSearchParams(searchParams);
-    next.set('new', '1');
-    setSearchParams(next, { replace: true });
+    setCreateOpen(true);
   }
 
   function closeForm() {
+    setCreateOpen(false);
     setEditing(null);
     if (searchParams.has('new')) {
       const next = new URLSearchParams(searchParams);
