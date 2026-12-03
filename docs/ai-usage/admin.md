@@ -19,3 +19,8 @@
 - Prompt (shortened, no secrets): "Re-read AGENTS, STATUS and the brief; finish anything half done, then do the first unfinished task."
 - Result: Audited all owned admin files and acceptance criteria; found no unfinished owned code. Recorded the final audit in STATUS/admin.md. The only remaining item, the low-stock nav badge (CR-admin-1), stays blocked on manager-owned PortalLayout/config/nav.
 - Human check: Manager agrees admin-owned code is complete; CR-admin-1 is forwarded to the design agent (PortalLayout is design-owned, not manager-owned).
+
+### 2026-12-03 · C3-deep-link-follow-up · Freebuff CLI (DeepSeek V4.1 Flash)
+- Prompt (shortened, no secrets): "Re-read AGENTS, STATUS and the brief; finish anything half done, then do the first unfinished task."
+- Result: Fixed `/admin/products?new=1` to open the create modal and immediately remove `new` from the URL while keeping the modal open, per contracts 5.9. Changed `ProductsPage.jsx` to track create-modal state instead of deriving it from the query string.
+- Human check: Manager reviewed the merged `ProductsPage.jsx` create-modal state handling and ran verify/brand-check on main; both green.

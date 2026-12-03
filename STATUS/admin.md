@@ -1,5 +1,5 @@
 # STATUS admin
-Updated: 2026-12-03 12:15
+Updated: 2026-12-03 12:25
 ## Done
 - C2: `/admin/products` list with debounced search, category/status/sort filters, paginated desktop table and mobile cards, stock badge from `stock.severity`, muted inactive rows, empty/error/loading states.
 - C1: `/admin/dashboard` with four KPI cards from `/dashboard/summary`, prominent low-stock alert, top-8 low-stock panel with severity/shortfall/"Receive stock" links, recent 10 movements, and quick actions.
