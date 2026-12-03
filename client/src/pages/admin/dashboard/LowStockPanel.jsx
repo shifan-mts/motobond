@@ -18,8 +18,8 @@ function LowStockRow({ item }) {
           <span className="font-mono">{item.sku}</span> · {item.category}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-4 sm:gap-5">
-        <div className="text-right">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:justify-end sm:gap-5">
+        <div className="text-left sm:text-right">
           <p className="text-xs font-medium tabular-nums text-brand-900">
             {formatMetres(item.availableMetres)}
             <span className="font-normal text-ink-muted"> / {formatMetres(item.minStockM)}</span>

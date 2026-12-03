@@ -18,6 +18,7 @@ import { formatMetres, formatNumber } from '../../../lib/format.js';
 
 const AXIS_TICK = { fontSize: 11, fill: '#64748B' };
 const GRID = '#E2E8F0';
+const CHART_HEIGHT = 'h-72';
 
 function shortDate(value) {
   const date = new Date(`${value}T00:00:00Z`);
@@ -25,7 +26,14 @@ function shortDate(value) {
   return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
 }
 
-function ChartCard({ title, description, children }) {
+/**
+ * Keeps the card header and a fixed-height body in every state so the dashboard
+ * does not jump when a chart query resolves or its lazy chunk finishes loading.
+ */
+function ChartCard({ title, description, query, emptyMessage, summary, imageLabel, children }) {
+  const rows = query.data ?? [];
+  const hasData = !query.isPending && !query.isError && rows.length > 0;
+
   return (
     <Card>
       <CardHeader>
@@ -34,30 +42,31 @@ function ChartCard({ title, description, children }) {
           <p className="mt-0.5 text-xs text-ink-muted">{description}</p>
         </div>
       </CardHeader>
-      {children}
+      <div className={`${CHART_HEIGHT} w-full px-2 pb-2`}>
+        {query.isPending ? (
+          <div role="status" aria-label={`Loading ${title}`} className="h-full w-full">
+            <Skeleton className="h-full w-full" />
+          </div>
+        ) : query.isError ? (
+          <ErrorState error={query.error} onRetry={() => query.refetch()} />
+        ) : rows.length === 0 ? (
+          <p className="flex h-full items-center justify-center px-4 text-center text-sm text-ink-muted">
+            {emptyMessage}
+          </p>
+        ) : (
+          <div role="img" aria-label={imageLabel} className="h-full w-full">
+            {children}
+          </div>
+        )}
+      </div>
+      {hasData && <p className="sr-only">{summary}</p>}
     </Card>
-  );
-}
-
-function ChartSkeleton() {
-  return (
-    <div className="grid gap-4 lg:grid-cols-2" role="status" aria-label="Loading charts">
-      {[0, 1].map((index) => (
-        <Card key={index}>
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="mt-2 h-3 w-56" />
-          <Skeleton className="mt-4 h-64 w-full" />
-        </Card>
-      ))}
-    </div>
   );
 }
 
 export default function DashboardCharts() {
   const categoriesQuery = useStockByCategory();
   const trendQuery = useMovementTrend(14);
-
-  if (categoriesQuery.isPending && trendQuery.isPending) return <ChartSkeleton />;
 
   const categories = categoriesQuery.data ?? [];
   const trend = trendQuery.data ?? [];
@@ -70,74 +79,51 @@ export default function DashboardCharts() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <ChartCard title="Stock by category" description="Available metres held in each tape category.">
-        {categoriesQuery.isError ? (
-          <ErrorState error={categoriesQuery.error} onRetry={() => categoriesQuery.refetch()} />
-        ) : categories.length === 0 ? (
-          <p className="py-8 text-center text-sm text-ink-muted">No stock has been received yet.</p>
-        ) : (
-          <>
-            <div
-              className="h-72 w-full"
-              role="img"
-              aria-label="Bar chart of available metres by product category"
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={categories} layout="vertical" margin={{ top: 4, right: 16, bottom: 0, left: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={GRID} horizontal={false} />
-                  <XAxis type="number" tick={AXIS_TICK} tickFormatter={(value) => formatNumber(value)} />
-                  <YAxis type="category" dataKey="category" width={128} tick={AXIS_TICK} />
-                  <Tooltip
-                    formatter={(value) => [formatMetres(value), 'Available']}
-                    contentStyle={{ borderRadius: 8, borderColor: GRID, fontSize: 12 }}
-                  />
-                  <Bar dataKey="availableMetres" name="Available" fill="#33506F" radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <p className="sr-only">Stock by category. {categorySummary}.</p>
-          </>
-        )}
+      <ChartCard
+        title="Stock by category"
+        description="Available metres held in each tape category."
+        query={categoriesQuery}
+        emptyMessage="No stock has been received yet."
+        summary={`Stock by category. ${categorySummary}.`}
+        imageLabel="Bar chart of available metres by product category"
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={categories} layout="vertical" margin={{ top: 4, right: 16, bottom: 0, left: 8 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke={GRID} horizontal={false} />
+            <XAxis type="number" tick={AXIS_TICK} tickFormatter={(value) => formatNumber(value)} />
+            <YAxis type="category" dataKey="category" width={128} tick={AXIS_TICK} />
+            <Tooltip
+              formatter={(value) => [formatMetres(value), 'Available']}
+              contentStyle={{ borderRadius: 8, borderColor: GRID, fontSize: 12 }}
+            />
+            <Bar dataKey="availableMetres" name="Available" fill="#33506F" radius={[0, 4, 4, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
       </ChartCard>
 
-      <ChartCard title="14-day movement trend" description="Metres received against metres cut each day.">
-        {trendQuery.isError ? (
-          <ErrorState error={trendQuery.error} onRetry={() => trendQuery.refetch()} />
-        ) : trend.length === 0 ? (
-          <p className="py-8 text-center text-sm text-ink-muted">No movements in the last 14 days.</p>
-        ) : (
-          <>
-            <div
-              className="h-72 w-full"
-              role="img"
-              aria-label="Line chart of metres received and cut over the last 14 days"
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={trend} margin={{ top: 4, right: 16, bottom: 0, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-                  <XAxis dataKey="date" tick={AXIS_TICK} tickFormatter={shortDate} minTickGap={16} />
-                  <YAxis tick={AXIS_TICK} tickFormatter={(value) => formatNumber(value)} width={48} />
-                  <Tooltip
-                    labelFormatter={shortDate}
-                    formatter={(value, name) => [formatMetres(value), name]}
-                    contentStyle={{ borderRadius: 8, borderColor: GRID, fontSize: 12 }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Line
-                    type="monotone"
-                    dataKey="receivedM"
-                    name="Received"
-                    stroke="#16A34A"
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                  <Line type="monotone" dataKey="cutM" name="Cut" stroke="#F97316" strokeWidth={2} dot={false} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-            <p className="sr-only">Movement trend. {trendSummary}.</p>
-          </>
-        )}
+      <ChartCard
+        title="14-day movement trend"
+        description="Metres received against metres cut each day."
+        query={trendQuery}
+        emptyMessage="No movements in the last 14 days."
+        summary={`Movement trend. ${trendSummary}.`}
+        imageLabel="Line chart of metres received and cut over the last 14 days"
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={trend} margin={{ top: 4, right: 16, bottom: 0, left: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
+            <XAxis dataKey="date" tick={AXIS_TICK} tickFormatter={shortDate} minTickGap={16} />
+            <YAxis tick={AXIS_TICK} tickFormatter={(value) => formatNumber(value)} width={48} />
+            <Tooltip
+              labelFormatter={shortDate}
+              formatter={(value, name) => [formatMetres(value), name]}
+              contentStyle={{ borderRadius: 8, borderColor: GRID, fontSize: 12 }}
+            />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
+            <Line type="monotone" dataKey="receivedM" name="Received" stroke="#16A34A" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="cutM" name="Cut" stroke="#F97316" strokeWidth={2} dot={false} />
+          </LineChart>
+        </ResponsiveContainer>
       </ChartCard>
     </div>
   );
