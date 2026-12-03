@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { PORTALS } from '../../config/nav.js';
 import { cn } from '../../lib/cn.js';
+import { LowStockBadge } from '../../features/admin/LowStockBadge.jsx';
 import { LogoLink } from '../common/Logo.jsx';
 
 const ICONS = { Boxes, PackagePlus, Scissors, History, LayoutDashboard, TriangleAlert, Package, Truck };
@@ -52,6 +53,9 @@ function NavItems({ portal, onNavigate }) {
                           aria-hidden="true"
                         />
                         <span className="truncate">{item.label}</span>
+                        {portal === 'admin' && item.to === '/admin/low-stock' && (
+                          <LowStockBadge className="ml-auto" />
+                        )}
                       </>
                     )}
                   </NavLink>
