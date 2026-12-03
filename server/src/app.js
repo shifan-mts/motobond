@@ -19,7 +19,9 @@ import { errorHandler } from './middleware/errorHandler.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export function createApp() {
+export function createApp(options = {}) {
+  const serveClient = options.serveClient ?? isProduction;
+  const distDir = options.distDir ?? path.resolve(__dirname, '../../client/dist');
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -54,8 +56,7 @@ export function createApp() {
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/enquiries', enquiryRouter);
 
-  if (isProduction) {
-    const distDir = path.resolve(__dirname, '../../client/dist');
+  if (serveClient) {
     if (fs.existsSync(distDir)) {
       app.use(express.static(distDir, { index: false }));
       app.get('*', (req, res, next) => {
